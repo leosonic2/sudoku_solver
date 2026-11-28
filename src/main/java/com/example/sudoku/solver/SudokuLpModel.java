@@ -7,6 +7,11 @@ import java.util.List;
 import org.apache.commons.math3.optim.linear.LinearConstraint;
 import org.apache.commons.math3.optim.linear.Relationship;
 
+/**
+ * EN: Builds candidate variables and constraints for the Sudoku LP relaxation.
+ * PT-BR: Constrói variáveis candidatas e restrições para a relaxação linear do Sudoku.
+ * ES: Construye variables candidatas y restricciones para la relajación lineal del Sudoku.
+ */
 final class SudokuLpModel {
     record Candidate(int row, int column, int value) {
     }
@@ -19,7 +24,9 @@ final class SudokuLpModel {
         this.board = board;
         int size = board.size();
         BoxDimensions boxes = BoxDimensions.forSize(size);
-        // Cell equalities and nonnegativity also impose the upper bound of one.
+        // EN: Cell equalities and nonnegativity also impose the upper bound of one.
+        // PT-BR: Igualdades por célula e não negatividade também impõem o limite superior de um.
+        // ES: Las igualdades por celda y la no negatividad también imponen el límite superior de uno.
         for (int row = 0; row < size; row++) {
             for (int column = 0; column < size; column++) {
                 if (board.get(row, column) != 0) {
@@ -122,6 +129,11 @@ final class SudokuLpModel {
         return new LinearConstraint(coefficients, Relationship.EQ, value);
     }
 
+    /**
+     * EN: Requires at least one originally empty cell to differ from the known solution.
+     * PT-BR: Exige que ao menos uma célula originalmente vazia difira da solução conhecida.
+     * ES: Exige que al menos una celda originalmente vacía difiera de la solución conocida.
+     */
     LinearConstraint exclude(Board solution) {
         double[] coefficients = new double[candidates.size()];
         int emptyCells = 0;

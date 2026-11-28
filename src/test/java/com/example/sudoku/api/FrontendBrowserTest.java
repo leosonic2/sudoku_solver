@@ -24,6 +24,11 @@ import org.springframework.context.annotation.Import;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * EN: Exercises browser loading, editing, accessibility, solving, and error recovery with API fixtures.
+ * PT-BR: Exercita carregamento, edição, acessibilidade, resolução e recuperação de erros no navegador com respostas simuladas da API.
+ * ES: Ejercita carga, edición, accesibilidad, resolución y recuperación de errores en el navegador con respuestas simuladas de la API.
+ */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(FrontendBrowserTest.FixtureController.class)
 class FrontendBrowserTest {
@@ -267,6 +272,11 @@ class FrontendBrowserTest {
         new WebDriverWait(browser, Duration.ofSeconds(10)).until(driver -> condition.getAsBoolean());
     }
 
+    /**
+     * EN: Supplies a same-origin response for the browser probe.
+     * PT-BR: Fornece uma resposta de mesma origem para a verificação do navegador.
+     * ES: Proporciona una respuesta del mismo origen para la comprobación del navegador.
+     */
     @RestController
     static class FixtureController {
         @GetMapping("/browser-test/fixture")

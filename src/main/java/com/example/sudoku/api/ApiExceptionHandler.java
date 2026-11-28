@@ -9,10 +9,22 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+/**
+ * EN: Maps request, infeasibility, and limit failures to structured HTTP errors.
+ * PT-BR: Converte falhas de requisição, inviabilidade e limites em erros HTTP estruturados.
+ * ES: Convierte fallos de solicitud, inviabilidad y límites en errores HTTP estructurados.
+ */
 @RestControllerAdvice
 public final class ApiExceptionHandler {
     private static final Logger LOG = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
+    /**
+     * EN: Machine-readable error code and human-readable message.
+     * PT-BR: Código de erro legível por máquina e mensagem para pessoas.
+     * ES: Código de error legible por máquina y mensaje para personas.
+     * @param code EN: error category; PT-BR: categoria do erro; ES: categoría del error
+     * @param message EN: explanation; PT-BR: explicação; ES: explicación
+     */
     public record ErrorResponse(String code, String message) {
     }
 

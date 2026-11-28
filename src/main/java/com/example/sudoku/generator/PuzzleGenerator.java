@@ -16,6 +16,11 @@ import java.util.function.Supplier;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+/**
+ * EN: Removes clues from a valid board while proving uniqueness within a shared time budget.
+ * PT-BR: Remove pistas de um tabuleiro válido comprovando unicidade dentro de um limite de tempo compartilhado.
+ * ES: Elimina pistas de un tablero válido comprobando la unicidad dentro de un límite de tiempo compartido.
+ */
 @Service
 public final class PuzzleGenerator {
     @FunctionalInterface
@@ -28,6 +33,13 @@ public final class PuzzleGenerator {
     private final LongSupplier clock;
     private final Supplier<Random> random;
 
+    /**
+     * EN: Creates a generator using the configured budget and uniqueness checker.
+     * PT-BR: Cria um gerador com o limite configurado e o verificador de unicidade.
+     * ES: Crea un generador con el límite configurado y el verificador de unicidad.
+     * @param properties EN: generation settings; PT-BR: configurações de geração; ES: configuración de generación
+     * @param uniqueness EN: uniqueness checker; PT-BR: verificador de unicidade; ES: verificador de unicidad
+     */
     @Autowired
     public PuzzleGenerator(GeneratorProperties properties, UniquenessChecker uniqueness) {
         this(properties, uniqueness::checkAgainstSolution, System::nanoTime, ThreadLocalRandom::current);
@@ -41,6 +53,15 @@ public final class PuzzleGenerator {
         this.random = random;
     }
 
+    /**
+     * EN: Returns the last proven unique puzzle, with at least one empty cell. An inconclusive check is not proof.
+     * PT-BR: Retorna o último tabuleiro com unicidade comprovada e ao menos uma célula vazia. Uma verificação inconclusiva não é prova.
+     * ES: Devuelve el último tablero con unicidad comprobada y al menos una celda vacía. Una comprobación inconclusa no es una prueba.
+     * @param size EN: size from 2 to 16; PT-BR: tamanho de 2 a 16; ES: tamaño de 2 a 16
+     * @return EN: verified puzzle; PT-BR: tabuleiro verificado; ES: tablero verificado
+     * @throws IllegalArgumentException EN: unsupported size; PT-BR: tamanho inválido; ES: tamaño no válido
+     * @throws SolverLimitException EN: no usable puzzle was verified within the budget; PT-BR: nenhum tabuleiro utilizável foi verificado no prazo; ES: no se verificó un tablero utilizable dentro del plazo
+     */
     public Board generate(int size) {
         long start = clock.getAsLong();
         BoxDimensions boxes = BoxDimensions.forSize(size);

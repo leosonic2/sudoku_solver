@@ -17,6 +17,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
 
+/**
+ * EN: Tests uniqueness across board shapes and behavior before and after a verified removal at the deadline.
+ * PT-BR: Testa unicidade em diferentes formatos e o comportamento no prazo antes e depois de uma remoção verificada.
+ * ES: Prueba unicidad en distintas formas y el comportamiento al vencer el plazo antes y después de una eliminación verificada.
+ */
 class PuzzleGeneratorTest {
     @Test
     void generatesUniqueNonemptyPuzzlesAcrossBoardShapes() {

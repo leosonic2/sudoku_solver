@@ -8,6 +8,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * EN: Tests region dimensions, defensive board copies, clue preservation, conflicts, and complete boards.
+ * PT-BR: Testa dimensões das regiões, cópias defensivas, preservação das pistas, conflitos e tabuleiros completos.
+ * ES: Prueba dimensiones de regiones, copias defensivas, conservación de pistas, conflictos y tableros completos.
+ */
 class SudokuValidatorTest {
     @Test
     void calculatesSquareRectangularAndPrimeRegions() {

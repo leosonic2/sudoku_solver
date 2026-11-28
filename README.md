@@ -1,5 +1,7 @@
 # Sudoku solver
 
+[English](README.md) | [Português (Brasil)](README.pt-BR.md) | [Español](README.es.md)
+
 Sudoku generator and player with an Apache Commons Math LP and branch-and-bound solver.
 The Vue interface and REST API are packaged into one Spring Boot application.
 

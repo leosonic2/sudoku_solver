@@ -18,12 +18,32 @@ import org.apache.commons.math3.optim.linear.NonNegativeConstraint;
 import org.apache.commons.math3.optim.linear.SimplexSolver;
 import org.apache.commons.math3.optim.nonlinear.scalar.GoalType;
 
+/**
+ * EN: Solves Sudoku using LP relaxation and branch-and-bound, validating integral results.
+ * PT-BR: Resolve Sudoku com relaxação por programação linear e branch-and-bound, validando resultados inteiros.
+ * ES: Resuelve Sudoku con relajación por programación lineal y branch-and-bound, validando resultados enteros.
+ */
 public final class LpSudokuSolver {
     static final double EPSILON = 1e-6;
 
+    /**
+     * EN: Search result; an empty solution means infeasibility, not a limit.
+     * PT-BR: Resultado da busca; solução vazia significa inviabilidade, não limite.
+     * ES: Resultado de búsqueda; una solución vacía significa inviabilidad, no un límite.
+     * @param solution EN: validated solution if found; PT-BR: solução validada se encontrada; ES: solución validada si se encuentra
+     * @param nodesExplored EN: explored LP nodes; PT-BR: nós de programação linear explorados; ES: nodos de programación lineal explorados
+     */
     public record Result(Optional<Board> solution, int nodesExplored) {
     }
 
+    /**
+     * EN: Searches with default node and simplex iteration limits.
+     * PT-BR: Busca com limites padrão de nós e iterações do simplex.
+     * ES: Busca con límites predeterminados de nodos e iteraciones del simplex.
+     * @param board EN: fixed entries; PT-BR: entradas fixas; ES: entradas fijas
+     * @return EN: search result; PT-BR: resultado da busca; ES: resultado de la búsqueda
+     * @throws SolverLimitException EN: a node or iteration limit is reached; PT-BR: limite de nós ou iterações atingido; ES: se alcanza el límite de nodos o iteraciones
+     */
     public Result solve(Board board) {
         return solve(board, 10_000, 100_000);
     }

@@ -18,6 +18,11 @@ import org.apache.commons.math3.optim.nonlinear.scalar.GoalType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/**
+ * EN: Verifies worker solutions, node and iteration limits, and termination at the deadline.
+ * PT-BR: Verifica soluções do processo, limites de nós e iterações e encerramento no prazo.
+ * ES: Verifica soluciones del proceso, límites de nodos e iteraciones y terminación al vencer el plazo.
+ */
 class BoundedSudokuSolverTest {
     @Test
     void solvesInAWorkerAndEnforcesIterationAndNodeLimits() {
@@ -50,6 +55,11 @@ class BoundedSudokuSolverTest {
         assertFalse(ProcessHandle.of(pid).map(ProcessHandle::isAlive).orElse(false));
     }
 
+    /**
+     * EN: Runs simplex repeatedly so the timeout test can verify worker termination.
+     * PT-BR: Executa o simplex repetidamente para o teste de prazo verificar o encerramento do processo.
+     * ES: Ejecuta simplex repetidamente para que la prueba de plazo verifique la terminación del proceso.
+     */
     public static class SimplexWorker {
         public static void main(String[] args) throws Exception {
             SudokuLpModel model = new SudokuLpModel(new Board(12, new int[12][12]));

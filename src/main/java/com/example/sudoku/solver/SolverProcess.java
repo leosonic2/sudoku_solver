@@ -9,6 +9,11 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * EN: Exchanges a binary request with a worker, enforcing the wall-clock deadline.
+ * PT-BR: Troca uma requisição binária com o processo, impondo o prazo de tempo real.
+ * ES: Intercambia una solicitud binaria con el proceso, imponiendo el plazo de tiempo real.
+ */
 final class SolverProcess {
     private SolverProcess() {
     }

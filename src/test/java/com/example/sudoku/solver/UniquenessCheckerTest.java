@@ -8,6 +8,11 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
+/**
+ * EN: Verifies uniqueness outcomes and that a second-search timeout is inconclusive.
+ * PT-BR: Verifica resultados de unicidade e que o tempo esgotado na segunda busca é inconclusivo.
+ * ES: Verifica resultados de unicidad y que el tiempo agotado en la segunda búsqueda es inconcluso.
+ */
 class UniquenessCheckerTest {
     private static final Board SOLUTION = new Board(4, new int[][] {
             {1, 2, 3, 4}, {3, 4, 1, 2}, {2, 1, 4, 3}, {4, 3, 2, 1}

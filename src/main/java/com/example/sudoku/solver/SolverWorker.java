@@ -5,14 +5,28 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
+/**
+ * EN: Worker entry point for the binary solver protocol over standard streams.
+ * PT-BR: Ponto de entrada do processo para o protocolo binário do solucionador pelos fluxos padrão.
+ * ES: Punto de entrada del proceso para el protocolo binario del solucionador por los flujos estándar.
+ */
 public final class SolverWorker {
     private SolverWorker() {
     }
 
+    /** EN: Processes one request. PT-BR: Processa uma requisição. ES: Procesa una solicitud.
+     * @param args EN: unused; PT-BR: não usados; ES: no utilizados
+     * @throws IOException EN: stream failure; PT-BR: falha nos fluxos; ES: fallo en los flujos */
     public static void main(String[] args) throws IOException {
         run();
     }
 
+    /**
+     * EN: Reads one board and optional exclusion, then writes a solution, infeasibility, or limit response.
+     * PT-BR: Lê um tabuleiro e uma exclusão opcional e escreve solução, inviabilidade ou resposta de limite.
+     * ES: Lee un tablero y una exclusión opcional y escribe una solución, inviabilidad o respuesta de límite.
+     * @throws IOException EN: stream failure; PT-BR: falha nos fluxos; ES: fallo en los flujos
+     */
     public static void run() throws IOException {
         DataInputStream input = new DataInputStream(System.in);
         DataOutputStream output = new DataOutputStream(System.out);

@@ -14,6 +14,11 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
+/**
+ * EN: Verifies the pinned Vue browser module is served as JavaScript by the application.
+ * PT-BR: Verifica que a aplicação serve o módulo do Vue fixado como JavaScript.
+ * ES: Verifica que la aplicación sirve el módulo fijado de Vue como JavaScript.
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 class FrontendResourcesTest {

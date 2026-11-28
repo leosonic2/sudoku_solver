@@ -6,8 +6,16 @@ import java.util.concurrent.TimeUnit;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+/**
+ * EN: Distinguishes unique, multiple, infeasible, and inconclusive searches.
+ * PT-BR: Distingue buscas únicas, múltiplas, inviáveis e inconclusivas.
+ * ES: Distingue búsquedas únicas, múltiples, inviables e inconclusas.
+ */
 @Service
 public final class UniquenessChecker {
+    /** EN: Uniqueness outcomes; inconclusive is not a proof.
+     * PT-BR: Resultados de unicidade; inconclusivo não é prova.
+     * ES: Resultados de unicidad; inconcluso no es una prueba. */
     public enum Outcome {
         UNIQUE, MULTIPLE, INFEASIBLE, INCONCLUSIVE
     }
@@ -19,6 +27,10 @@ public final class UniquenessChecker {
 
     private final Search search;
 
+    /** EN: Creates a checker backed by the bounded solver.
+     * PT-BR: Cria um verificador baseado no solucionador limitado.
+     * ES: Crea un verificador basado en el solucionador limitado.
+     * @param solver EN: search service; PT-BR: serviço de busca; ES: servicio de búsqueda */
     @Autowired
     public UniquenessChecker(BoundedSudokuSolver solver) {
         this.search = solver::solve;
@@ -28,6 +40,14 @@ public final class UniquenessChecker {
         this.search = search;
     }
 
+    /**
+     * EN: Finds a first solution, then searches for another within the remaining budget.
+     * PT-BR: Encontra uma primeira solução e busca outra no tempo restante.
+     * ES: Encuentra una primera solución y busca otra en el tiempo restante.
+     * @param board EN: fixed entries; PT-BR: entradas fixas; ES: entradas fijas
+     * @param timeoutMs EN: shared time budget in milliseconds; PT-BR: prazo compartilhado em milissegundos; ES: plazo compartido en milisegundos
+     * @return EN: outcome, inconclusive on limits; PT-BR: resultado, inconclusivo em limites; ES: resultado, inconcluso ante límites
+     */
     public Outcome check(Board board, long timeoutMs) {
         long start = System.nanoTime();
         try {
@@ -48,6 +68,16 @@ public final class UniquenessChecker {
         }
     }
 
+    /**
+     * EN: Validates a known solution and searches for a different one; a limit is inconclusive.
+     * PT-BR: Valida uma solução conhecida e busca outra; um limite torna o resultado inconclusivo.
+     * ES: Valida una solución conocida y busca otra; un límite hace que el resultado sea inconcluso.
+     * @param board EN: fixed entries; PT-BR: entradas fixas; ES: entradas fijas
+     * @param solution EN: complete known solution preserving clues; PT-BR: solução conhecida completa que preserva as pistas; ES: solución conocida completa que conserva las pistas
+     * @param timeoutMs EN: time budget in milliseconds; PT-BR: prazo em milissegundos; ES: plazo en milisegundos
+     * @return EN: unique, multiple, or inconclusive; PT-BR: único, múltiplo ou inconclusivo; ES: único, múltiple o inconcluso
+     * @throws IllegalArgumentException EN: invalid known solution; PT-BR: solução conhecida inválida; ES: solución conocida no válida
+     */
     public Outcome checkAgainstSolution(Board board, Board solution, long timeoutMs) {
         SudokuValidator.validateClues(board, solution);
         if (!SudokuValidator.isCompleteAndValid(solution)) {

@@ -1,9 +1,22 @@
 package com.example.sudoku.domain;
 
+/**
+ * EN: Checks clue preservation, duplicate values, and completion.
+ * PT-BR: Verifica a preservação das pistas, valores duplicados e conclusão.
+ * ES: Comprueba la conservación de pistas, valores duplicados y finalización.
+ */
 public final class SudokuValidator {
     private SudokuValidator() {
     }
 
+    /**
+     * EN: Requires equal sizes and preservation of each nonzero original clue.
+     * PT-BR: Exige tamanhos iguais e a preservação de cada pista original não nula.
+     * ES: Exige tamaños iguales y la conservación de cada pista original distinta de cero.
+     * @param puzzle EN: original clues; PT-BR: pistas originais; ES: pistas originales
+     * @param current EN: current board; PT-BR: tabuleiro atual; ES: tablero actual
+     * @throws IllegalArgumentException EN: mismatched size or clue; PT-BR: tamanho ou pista divergente; ES: tamaño o pista diferente
+     */
     public static void validateClues(Board puzzle, Board current) {
         if (puzzle.size() != current.size()) {
             throw new IllegalArgumentException("Puzzle and current board sizes must match");
@@ -18,6 +31,13 @@ public final class SudokuValidator {
         }
     }
 
+    /**
+     * EN: Checks nonzero duplicates in rows, columns, or regions.
+     * PT-BR: Verifica duplicatas não nulas em linhas, colunas ou regiões.
+     * ES: Comprueba duplicados distintos de cero en filas, columnas o regiones.
+     * @param board EN: board to inspect; PT-BR: tabuleiro a verificar; ES: tablero por comprobar
+     * @return EN: whether a conflict exists; PT-BR: se há conflito; ES: si hay conflicto
+     */
     public static boolean hasConflicts(Board board) {
         int size = board.size();
         BoxDimensions boxes = BoxDimensions.forSize(size);
@@ -42,6 +62,13 @@ public final class SudokuValidator {
         return false;
     }
 
+    /**
+     * EN: Checks that no cell is empty and no conflicts exist.
+     * PT-BR: Verifica que não há células vazias nem conflitos.
+     * ES: Comprueba que no hay celdas vacías ni conflictos.
+     * @param board EN: board to inspect; PT-BR: tabuleiro a verificar; ES: tablero por comprobar
+     * @return EN: whether the board is complete and valid; PT-BR: se está completo e válido; ES: si está completo y es válido
+     */
     public static boolean isCompleteAndValid(Board board) {
         if (hasConflicts(board)) {
             return false;

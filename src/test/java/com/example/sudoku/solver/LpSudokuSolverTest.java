@@ -8,6 +8,11 @@ import com.example.sudoku.domain.Board;
 import com.example.sudoku.domain.SudokuValidator;
 import org.junit.jupiter.api.Test;
 
+/**
+ * EN: Tests solutions across sizes, branching on fractional results, infeasibility, and variable selection.
+ * PT-BR: Testa soluções de vários tamanhos, ramificação em resultados fracionários, inviabilidade e seleção de variável.
+ * ES: Prueba soluciones de distintos tamaños, ramificación en resultados fraccionarios, inviabilidad y selección de variable.
+ */
 class LpSudokuSolverTest {
     private final LpSudokuSolver solver = new LpSudokuSolver();
 

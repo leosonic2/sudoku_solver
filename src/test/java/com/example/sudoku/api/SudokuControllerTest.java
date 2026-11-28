@@ -15,6 +15,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+/**
+ * EN: Checks API success, validation, infeasibility, limits, and isolation of concurrent requests.
+ * PT-BR: Verifica sucesso da API, validação, inviabilidade, limites e isolamento de requisições simultâneas.
+ * ES: Comprueba éxito de la API, validación, inviabilidad, límites y aislamiento de solicitudes concurrentes.
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 class SudokuControllerTest {
