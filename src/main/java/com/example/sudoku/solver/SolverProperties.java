@@ -4,9 +4,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 /**
- * EN: Positive time, branch-and-bound node, and per-relaxation simplex iteration limits.
- * PT-BR: Limites positivos de tempo, nós do branch-and-bound e iterações do simplex por relaxação.
- * ES: Límites positivos de tiempo, nodos de branch-and-bound e iteraciones del simplex por relajación.
+ * EN: Positive time, branch-and-bound node, per-relaxation simplex iteration, and worker heap limits.
+ * PT-BR: Limites positivos de tempo, nós do branch-and-bound, iterações do simplex por relaxação e heap do processo.
+ * ES: Límites positivos de tiempo, nodos de branch-and-bound, iteraciones del simplex por relajación y heap del proceso.
  */
 @Component
 @ConfigurationProperties(prefix = "sudoku.solver")
@@ -14,6 +14,7 @@ public class SolverProperties {
     private long timeoutMs = 30_000;
     private int maxNodes = 10_000;
     private int maxIterations = 100_000;
+    private int workerMaxHeapMb = 512;
 
     /** EN: Returns the deadline in milliseconds. PT-BR: Retorna o prazo em milissegundos. ES: Devuelve el plazo en milisegundos.
      * @return EN: deadline; PT-BR: prazo; ES: plazo */
@@ -61,5 +62,21 @@ public class SolverProperties {
             throw new IllegalArgumentException("Solver iteration limit must be positive");
         }
         this.maxIterations = maxIterations;
+    }
+
+    /** EN: Returns the worker heap limit in megabytes. PT-BR: Retorna o limite de heap do processo em megabytes. ES: Devuelve el límite de heap del proceso en megabytes.
+     * @return EN: maximum heap; PT-BR: heap máximo; ES: heap máximo */
+    public int getWorkerMaxHeapMb() {
+        return workerMaxHeapMb;
+    }
+
+    /** EN: Sets a positive worker heap limit. PT-BR: Define limite positivo de heap do processo. ES: Establece un límite positivo de heap del proceso.
+     * @param workerMaxHeapMb EN: megabytes; PT-BR: megabytes; ES: megabytes
+     * @throws IllegalArgumentException EN: nonpositive value; PT-BR: valor não positivo; ES: valor no positivo */
+    public void setWorkerMaxHeapMb(int workerMaxHeapMb) {
+        if (workerMaxHeapMb <= 0) {
+            throw new IllegalArgumentException("Solver worker heap limit must be positive");
+        }
+        this.workerMaxHeapMb = workerMaxHeapMb;
     }
 }

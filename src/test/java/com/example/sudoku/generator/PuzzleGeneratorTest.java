@@ -41,7 +41,7 @@ class PuzzleGeneratorTest {
     void reportsLimitBeforeAnyVerifiedRemoval() {
         GeneratorProperties properties = new GeneratorProperties();
         AtomicLong clock = new AtomicLong();
-        PuzzleGenerator generator = new PuzzleGenerator(properties, (puzzle, solution, remaining) -> {
+        PuzzleGenerator generator = new PuzzleGenerator(properties, () -> (puzzle, solution, remaining) -> {
             clock.set(TimeUnit.SECONDS.toNanos(11));
             return UniquenessChecker.Outcome.UNIQUE;
         }, clock::get, () -> new Random(1));
@@ -53,7 +53,7 @@ class PuzzleGeneratorTest {
         GeneratorProperties properties = new GeneratorProperties();
         AtomicLong clock = new AtomicLong();
         AtomicInteger checks = new AtomicInteger();
-        PuzzleGenerator generator = new PuzzleGenerator(properties, (puzzle, solution, remaining) -> {
+        PuzzleGenerator generator = new PuzzleGenerator(properties, () -> (puzzle, solution, remaining) -> {
             if (checks.incrementAndGet() == 2) {
                 clock.set(TimeUnit.SECONDS.toNanos(11));
             }
@@ -62,6 +62,32 @@ class PuzzleGeneratorTest {
         Board puzzle = generator.generate(4);
         assertEquals(2, checks.get());
         assertEquals(1, countEmpty(puzzle));
+    }
+
+    @Test
+    void oneGenerationUsesOneUniquenessSession() {
+        AtomicInteger opened = new AtomicInteger();
+        AtomicInteger closed = new AtomicInteger();
+        AtomicInteger checks = new AtomicInteger();
+        PuzzleGenerator generator = new PuzzleGenerator(new GeneratorProperties(), () -> {
+            opened.incrementAndGet();
+            return new PuzzleGenerator.UniquenessCheck() {
+                @Override
+                public UniquenessChecker.Outcome check(Board puzzle, Board solution, long timeoutMs) {
+                    checks.incrementAndGet();
+                    return UniquenessChecker.Outcome.UNIQUE;
+                }
+
+                @Override
+                public void close() {
+                    closed.incrementAndGet();
+                }
+            };
+        }, System::nanoTime, () -> new Random(1));
+        generator.generate(4);
+        assertEquals(16, checks.get());
+        assertEquals(1, opened.get());
+        assertEquals(1, closed.get());
     }
 
     private static int countEmpty(Board board) {

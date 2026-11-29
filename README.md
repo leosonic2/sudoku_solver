@@ -53,7 +53,7 @@ All limits must be positive. Override them with Spring Boot properties, for
 example:
 
 ```powershell
-java -jar target\sudoku-solver.jar --sudoku.solver.timeout-ms=30000 --sudoku.solver.max-nodes=10000 --sudoku.solver.max-iterations=100000 --sudoku.generator.timeout-ms=10000
+java -jar target\sudoku-solver.jar --sudoku.solver.timeout-ms=30000 --sudoku.solver.max-nodes=10000 --sudoku.solver.max-iterations=100000 --sudoku.solver.worker-max-heap-mb=512 --sudoku.generator.timeout-ms=10000
 ```
 
 | Property | Default | Meaning |
@@ -61,11 +61,14 @@ java -jar target\sudoku-solver.jar --sudoku.solver.timeout-ms=30000 --sudoku.sol
 | `sudoku.solver.timeout-ms` | 30000 | Wall-clock limit for a solver search, including worker startup. |
 | `sudoku.solver.max-nodes` | 10000 | Maximum branch-and-bound nodes per search. |
 | `sudoku.solver.max-iterations` | 100000 | Maximum simplex iterations per relaxation. |
+| `sudoku.solver.worker-max-heap-mb` | 512 | Maximum heap of a solver worker process, in megabytes. Exhausting it is reported as a limit error. |
 | `sudoku.generator.timeout-ms` | 10000 | Shared wall-clock budget for a generation request and its uniqueness checks. |
 
 An inconclusive uniqueness check is never treated as proof. Generation returns
 the last proven unique puzzle if a later check exceeds its budget; if no
-verified removal exists, it returns a limit error. Solver workers are terminated
+verified removal exists, it returns a limit error. Each search runs in a
+separate solver worker process; a generation request reuses one worker for all
+of its uniqueness checks. Solver workers are terminated
 when their wall-clock deadline expires.
 
 ## API

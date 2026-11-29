@@ -130,9 +130,12 @@ final class SudokuLpModel {
     }
 
     /**
-     * EN: Requires at least one originally empty cell to differ from the known solution.
-     * PT-BR: Exige que ao menos uma célula originalmente vazia difira da solução conhecida.
-     * ES: Exige que al menos una celda originalmente vacía difiera de la solución conocida.
+     * EN: Requires at least one cell that is empty in the model's board, which may already be propagated, to
+     * differ from the known solution.
+     * PT-BR: Exige que ao menos uma célula vazia no tabuleiro do modelo, que pode já ter sido propagado, difira da
+     * solução conhecida.
+     * ES: Exige que al menos una celda vacía en el tablero del modelo, que puede estar ya propagado, difiera de la
+     * solución conocida.
      */
     LinearConstraint exclude(Board solution) {
         double[] coefficients = new double[candidates.size()];

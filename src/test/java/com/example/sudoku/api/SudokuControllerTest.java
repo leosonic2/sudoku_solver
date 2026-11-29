@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.example.sudoku.generator.GeneratorProperties;
 import com.example.sudoku.solver.SolverProperties;
+import java.util.Arrays;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -89,10 +90,11 @@ class SudokuControllerTest {
 
         int oldIterations = solverProperties.getMaxIterations();
         long oldGenerationTimeout = generatorProperties.getTimeoutMs();
+        String empty = "[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]";
         try {
             solverProperties.setMaxIterations(1);
             mvc.perform(post("/api/sudoku/solve").contentType(MediaType.APPLICATION_JSON)
-                            .content(SOLVE.formatted(PUZZLE, PUZZLE)))
+                            .content(SOLVE.formatted(empty, empty)))
                     .andExpect(status().isGatewayTimeout())
                     .andExpect(jsonPath("$.code").value("LIMIT_REACHED"));
             generatorProperties.setTimeoutMs(1);
@@ -103,6 +105,40 @@ class SudokuControllerTest {
         } finally {
             solverProperties.setMaxIterations(oldIterations);
             generatorProperties.setTimeoutMs(oldGenerationTimeout);
+        }
+    }
+
+    @Test
+    void propagationSolvesEasyBoardsAndProvesContradictions() throws Exception {
+        String easy = "[[5,3,0,0,7,0,0,0,0],[6,0,0,1,9,5,0,0,0],[0,9,8,0,0,0,0,6,0],"
+                + "[8,0,0,0,6,0,0,0,3],[4,0,0,8,0,3,0,0,1],[7,0,0,0,2,0,0,0,6],"
+                + "[0,6,0,0,0,0,2,8,0],[0,0,0,4,1,9,0,0,5],[0,0,0,0,8,0,0,7,9]]";
+        mvc.perform(post("/api/sudoku/solve").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"size\":9,\"boxRows\":3,\"boxCols\":3,\"puzzle\":%s,\"current\":%s}"
+                                .formatted(easy, easy)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.solution[0][2]").value(4))
+                .andExpect(jsonPath("$.nodesExplored").value(0));
+        String noPlaceForOne = "[[0,0,0,4],[1,0,0,0],[0,0,1,0],[0,0,0,0]]";
+        mvc.perform(post("/api/sudoku/solve").contentType(MediaType.APPLICATION_JSON)
+                        .content(SOLVE.formatted(noPlaceForOne, noPlaceForOne)))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.code").value("INFEASIBLE"));
+    }
+
+    @Test
+    void solverMemoryLimitReturnsGatewayTimeout() throws Exception {
+        String empty = Arrays.deepToString(new int[16][16]).replace(" ", "");
+        String request = "{\"size\":16,\"boxRows\":4,\"boxCols\":4,\"puzzle\":%s,\"current\":%s}"
+                .formatted(empty, empty);
+        int oldHeap = solverProperties.getWorkerMaxHeapMb();
+        try {
+            solverProperties.setWorkerMaxHeapMb(16);
+            mvc.perform(post("/api/sudoku/solve").contentType(MediaType.APPLICATION_JSON).content(request))
+                    .andExpect(status().isGatewayTimeout())
+                    .andExpect(jsonPath("$.code").value("LIMIT_REACHED"));
+        } finally {
+            solverProperties.setWorkerMaxHeapMb(oldHeap);
         }
     }
 

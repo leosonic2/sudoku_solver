@@ -59,7 +59,7 @@ public final class SudokuController {
      * ES: Solución validada y métricas de búsqueda.
      * @param solution EN: completed board; PT-BR: tabuleiro completo; ES: tablero completo
      * @param solveTimeMs EN: elapsed milliseconds; PT-BR: milissegundos decorridos; ES: milisegundos transcurridos
-     * @param nodesExplored EN: explored nodes; PT-BR: nós explorados; ES: nodos explorados
+     * @param nodesExplored EN: explored nodes, 0 when no linear programming search was needed; PT-BR: nós explorados, 0 quando nenhuma busca por programação linear foi necessária; ES: nodos explorados, 0 cuando no se necesitó búsqueda por programación lineal
      */
     public record SolveResponse(int[][] solution, long solveTimeMs, int nodesExplored) {
     }
@@ -86,6 +86,7 @@ public final class SudokuController {
      * @param request EN: requested size; PT-BR: tamanho solicitado; ES: tamaño solicitado
      * @return EN: puzzle and dimensions; PT-BR: tabuleiro e dimensões; ES: tablero y dimensiones
      * @throws IllegalArgumentException EN: invalid size; PT-BR: tamanho inválido; ES: tamaño no válido
+     * @throws com.example.sudoku.solver.SolverLimitException EN: generation limit reached, mapped to HTTP 504; PT-BR: limite de geração atingido, mapeado para HTTP 504; ES: se alcanzó el límite de generación, asignado a HTTP 504
      */
     @PostMapping("/generate")
     public GenerateResponse generate(@RequestBody GenerateRequest request) {
@@ -102,6 +103,8 @@ public final class SudokuController {
      * @param request EN: boards and dimensions; PT-BR: tabuleiros e dimensões; ES: tableros y dimensiones
      * @return EN: solution and metrics; PT-BR: solução e métricas; ES: solución y métricas
      * @throws IllegalArgumentException EN: invalid request or changed clue; PT-BR: requisição inválida ou pista alterada; ES: solicitud no válida o pista modificada
+     * @throws com.example.sudoku.solver.SolverLimitException EN: solver limit reached, mapped to HTTP 504; PT-BR: limite do solucionador atingido, mapeado para HTTP 504; ES: se alcanzó un límite del solucionador, asignado a HTTP 504
+     * @throws RuntimeException EN: {@code InfeasiblePuzzleException} when the current entries have no solution, mapped to HTTP 422; PT-BR: {@code InfeasiblePuzzleException} quando as entradas atuais não têm solução, mapeado para HTTP 422; ES: {@code InfeasiblePuzzleException} cuando las entradas actuales no tienen solución, asignado a HTTP 422
      */
     @PostMapping("/solve")
     public SolveResponse solve(@RequestBody SolveRequest request) {

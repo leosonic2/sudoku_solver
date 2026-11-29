@@ -19,19 +19,35 @@ import org.apache.commons.math3.optim.linear.SimplexSolver;
 import org.apache.commons.math3.optim.nonlinear.scalar.GoalType;
 
 /**
- * EN: Solves Sudoku using LP relaxation and branch-and-bound, validating integral results.
- * PT-BR: Resolve Sudoku com relaxação por programação linear e branch-and-bound, validando resultados inteiros.
- * ES: Resuelve Sudoku con relajación por programación lineal y branch-and-bound, validando resultados enteros.
+ * EN: Solves Sudoku by first filling cells forced by constraint propagation, then using LP relaxation and
+ * branch-and-bound for any remaining cells, validating integral results.
+ * PT-BR: Resolve Sudoku preenchendo primeiro as células forçadas pela propagação de restrições e depois usando
+ * relaxação por programação linear e branch-and-bound nas células restantes, validando resultados inteiros.
+ * ES: Resuelve Sudoku rellenando primero las celdas forzadas por la propagación de restricciones y luego usando
+ * relajación por programación lineal y branch-and-bound en las celdas restantes, validando resultados enteros.
  */
 public final class LpSudokuSolver {
     static final double EPSILON = 1e-6;
+
+    private final boolean propagate;
+
+    /** EN: Creates a solver that propagates forced cells before the LP search.
+     * PT-BR: Cria um solucionador que propaga células forçadas antes da busca linear.
+     * ES: Crea un solucionador que propaga celdas forzadas antes de la búsqueda lineal. */
+    public LpSudokuSolver() {
+        this(true);
+    }
+
+    LpSudokuSolver(boolean propagate) {
+        this.propagate = propagate;
+    }
 
     /**
      * EN: Search result; an empty solution means infeasibility, not a limit.
      * PT-BR: Resultado da busca; solução vazia significa inviabilidade, não limite.
      * ES: Resultado de búsqueda; una solución vacía significa inviabilidad, no un límite.
      * @param solution EN: validated solution if found; PT-BR: solução validada se encontrada; ES: solución validada si se encuentra
-     * @param nodesExplored EN: explored LP nodes; PT-BR: nós de programação linear explorados; ES: nodos de programación lineal explorados
+     * @param nodesExplored EN: explored LP nodes, 0 when propagation or the initial checks settle the board without LP; PT-BR: nós de programação linear explorados, 0 quando a propagação ou as verificações iniciais resolvem o tabuleiro sem programação linear; ES: nodos de programación lineal explorados, 0 cuando la propagación o las comprobaciones iniciales resuelven el tablero sin programación lineal
      */
     public record Result(Optional<Board> solution, int nodesExplored) {
     }
@@ -43,6 +59,7 @@ public final class LpSudokuSolver {
      * @param board EN: fixed entries; PT-BR: entradas fixas; ES: entradas fijas
      * @return EN: search result; PT-BR: resultado da busca; ES: resultado de la búsqueda
      * @throws SolverLimitException EN: a node or iteration limit is reached; PT-BR: limite de nós ou iterações atingido; ES: se alcanza el límite de nodos o iteraciones
+     * @throws IllegalStateException EN: a found solution fails independent validation; PT-BR: uma solução encontrada falha na validação independente; ES: una solución encontrada falla la validación independiente
      */
     public Result solve(Board board) {
         return solve(board, 10_000, 100_000);
@@ -65,7 +82,29 @@ public final class LpSudokuSolver {
         if (SudokuValidator.isCompleteAndValid(board)) {
             return new Result(excluded == null ? Optional.of(board) : Optional.empty(), 0);
         }
-        SudokuLpModel model = new SudokuLpModel(board);
+        Board reduced = board;
+        if (propagate) {
+            ConstraintPropagator.Outcome propagated = ConstraintPropagator.propagate(board);
+            if (propagated.contradiction()) {
+                return new Result(Optional.empty(), 0);
+            }
+            reduced = propagated.board();
+            if (excluded != null) {
+                // EN: Forced cells hold in every solution, so a valid excluded solution must agree with them.
+                // PT-BR: Células forçadas valem em toda solução; uma solução excluída válida deve concordar com elas.
+                // ES: Las celdas forzadas valen en toda solución; una solución excluida válida debe coincidir con ellas.
+                try {
+                    SudokuValidator.validateClues(reduced, excluded);
+                } catch (IllegalArgumentException disagreement) {
+                    throw new IllegalStateException("Propagation contradicted a valid excluded solution",
+                            disagreement);
+                }
+            }
+            if (SudokuValidator.isCompleteAndValid(reduced)) {
+                return new Result(excluded == null ? Optional.of(reduced) : Optional.empty(), 0);
+            }
+        }
+        SudokuLpModel model = new SudokuLpModel(reduced);
         if (excluded != null) {
             model.constraints.add(model.exclude(excluded));
         }

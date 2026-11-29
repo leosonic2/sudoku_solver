@@ -53,7 +53,7 @@ Los cambios en Java requieren recompilar y reiniciar la aplicación.
 Todos los límites deben ser positivos. Sobrescríbalos con propiedades de Spring Boot, por ejemplo:
 
 ```powershell
-java -jar target\sudoku-solver.jar --sudoku.solver.timeout-ms=30000 --sudoku.solver.max-nodes=10000 --sudoku.solver.max-iterations=100000 --sudoku.generator.timeout-ms=10000
+java -jar target\sudoku-solver.jar --sudoku.solver.timeout-ms=30000 --sudoku.solver.max-nodes=10000 --sudoku.solver.max-iterations=100000 --sudoku.solver.worker-max-heap-mb=512 --sudoku.generator.timeout-ms=10000
 ```
 
 | Propiedad | Predeterminado | Significado |
@@ -61,12 +61,15 @@ java -jar target\sudoku-solver.jar --sudoku.solver.timeout-ms=30000 --sudoku.sol
 | `sudoku.solver.timeout-ms` | 30000 | Límite de tiempo real para una búsqueda, incluido el inicio del proceso. |
 | `sudoku.solver.max-nodes` | 10000 | Número máximo de nodos de branch-and-bound por búsqueda. |
 | `sudoku.solver.max-iterations` | 100000 | Número máximo de iteraciones del simplex por relajación. |
+| `sudoku.solver.worker-max-heap-mb` | 512 | Heap máximo de un proceso del solucionador, en megabytes. Agotarlo se informa como error de límite. |
 | `sudoku.generator.timeout-ms` | 10000 | Límite de tiempo real compartido por una solicitud de generación y sus comprobaciones de unicidad. |
 
 Una comprobación de unicidad inconclusa nunca se considera una prueba. La
 generación devuelve el último tablero con unicidad comprobada si una
 comprobación posterior excede el plazo; si no hay ninguna eliminación
-verificada, devuelve un error de límite. Los procesos del solucionador
+verificada, devuelve un error de límite. Cada búsqueda se ejecuta en un
+proceso separado del solucionador; una solicitud de generación reutiliza un
+único proceso en todas sus comprobaciones de unicidad. Los procesos del solucionador
 terminan cuando vence su plazo de tiempo real.
 
 ## API

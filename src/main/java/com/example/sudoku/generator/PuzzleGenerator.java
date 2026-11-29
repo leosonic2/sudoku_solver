@@ -24,28 +24,48 @@ import org.springframework.stereotype.Service;
 @Service
 public final class PuzzleGenerator {
     @FunctionalInterface
-    interface UniquenessCheck {
+    interface UniquenessCheck extends AutoCloseable {
         UniquenessChecker.Outcome check(Board puzzle, Board solution, long timeoutMs);
+
+        @Override
+        default void close() {
+        }
     }
 
     private final GeneratorProperties properties;
-    private final UniquenessCheck uniqueness;
+    private final Supplier<UniquenessCheck> uniqueness;
     private final LongSupplier clock;
     private final Supplier<Random> random;
 
     /**
-     * EN: Creates a generator using the configured budget and uniqueness checker.
-     * PT-BR: Cria um gerador com o limite configurado e o verificador de unicidade.
-     * ES: Crea un generador con el límite configurado y el verificador de unicidad.
+     * EN: Creates a generator using the configured budget and uniqueness checker. Each generation reuses one
+     * solver worker for its uniqueness checks.
+     * PT-BR: Cria um gerador com o limite configurado e o verificador de unicidade. Cada geração reutiliza um
+     * processo do solucionador em suas verificações de unicidade.
+     * ES: Crea un generador con el límite configurado y el verificador de unicidad. Cada generación reutiliza
+     * un proceso del solucionador en sus comprobaciones de unicidad.
      * @param properties EN: generation settings; PT-BR: configurações de geração; ES: configuración de generación
      * @param uniqueness EN: uniqueness checker; PT-BR: verificador de unicidade; ES: verificador de unicidad
      */
     @Autowired
     public PuzzleGenerator(GeneratorProperties properties, UniquenessChecker uniqueness) {
-        this(properties, uniqueness::checkAgainstSolution, System::nanoTime, ThreadLocalRandom::current);
+        this(properties, () -> {
+            UniquenessChecker.Session session = uniqueness.openSession();
+            return new UniquenessCheck() {
+                @Override
+                public UniquenessChecker.Outcome check(Board puzzle, Board solution, long timeoutMs) {
+                    return session.checkAgainstSolution(puzzle, solution, timeoutMs);
+                }
+
+                @Override
+                public void close() {
+                    session.close();
+                }
+            };
+        }, System::nanoTime, ThreadLocalRandom::current);
     }
 
-    PuzzleGenerator(GeneratorProperties properties, UniquenessCheck uniqueness,
+    PuzzleGenerator(GeneratorProperties properties, Supplier<UniquenessCheck> uniqueness,
             LongSupplier clock, Supplier<Random> random) {
         this.properties = properties;
         this.uniqueness = uniqueness;
@@ -61,6 +81,7 @@ public final class PuzzleGenerator {
      * @return EN: verified puzzle; PT-BR: tabuleiro verificado; ES: tablero verificado
      * @throws IllegalArgumentException EN: unsupported size; PT-BR: tamanho inválido; ES: tamaño no válido
      * @throws SolverLimitException EN: no usable puzzle was verified within the budget; PT-BR: nenhum tabuleiro utilizável foi verificado no prazo; ES: no se verificó un tablero utilizable dentro del plazo
+     * @throws IllegalStateException EN: a generated puzzle contradicted its validated solution; PT-BR: um tabuleiro gerado contradisse sua solução validada; ES: un tablero generado contradijo su solución validada
      */
     public Board generate(int size) {
         long start = clock.getAsLong();
@@ -71,27 +92,29 @@ public final class PuzzleGenerator {
         int[][] cells = solution.copyCells();
         List<Integer> positions = range(size * size);
         Collections.shuffle(positions, rng);
-        for (int position : positions) {
-            long remaining = remainingMs(start);
-            if (remaining <= 0) {
-                break;
-            }
-            int row = position / size;
-            int column = position % size;
-            int clue = cells[row][column];
-            cells[row][column] = 0;
-            Board candidate = new Board(size, cells);
-            UniquenessChecker.Outcome outcome = uniqueness.check(candidate, solution, remaining);
-            if (remainingMs(start) <= 0 || outcome == UniquenessChecker.Outcome.INCONCLUSIVE) {
-                cells[row][column] = clue;
-                break;
-            }
-            if (outcome == UniquenessChecker.Outcome.UNIQUE) {
-                verified = candidate;
-            } else if (outcome == UniquenessChecker.Outcome.MULTIPLE) {
-                cells[row][column] = clue;
-            } else {
-                throw new IllegalStateException("A generated puzzle contradicted its validated solution");
+        try (UniquenessCheck check = uniqueness.get()) {
+            for (int position : positions) {
+                long remaining = remainingMs(start);
+                if (remaining <= 0) {
+                    break;
+                }
+                int row = position / size;
+                int column = position % size;
+                int clue = cells[row][column];
+                cells[row][column] = 0;
+                Board candidate = new Board(size, cells);
+                UniquenessChecker.Outcome outcome = check.check(candidate, solution, remaining);
+                if (remainingMs(start) <= 0 || outcome == UniquenessChecker.Outcome.INCONCLUSIVE) {
+                    cells[row][column] = clue;
+                    break;
+                }
+                if (outcome == UniquenessChecker.Outcome.UNIQUE) {
+                    verified = candidate;
+                } else if (outcome == UniquenessChecker.Outcome.MULTIPLE) {
+                    cells[row][column] = clue;
+                } else {
+                    throw new IllegalStateException("A generated puzzle contradicted its validated solution");
+                }
             }
         }
         if (verified == null) {
